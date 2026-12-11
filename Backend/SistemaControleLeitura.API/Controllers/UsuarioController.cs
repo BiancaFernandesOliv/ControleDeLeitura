@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SistemaControleLeitura.Application.DTOs;
 using SistemaControleLeitura.Application.Interfaces;
 using SistemaControleLeitura.Domain.Entities;
@@ -15,6 +16,7 @@ namespace SistemaControleLeitura.API.Controllers {
             _usuarioService = usuarioService;
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> CadastrarUsuarioAsync([FromBody] UsuarioCadastroDto usuarioDto) {
 

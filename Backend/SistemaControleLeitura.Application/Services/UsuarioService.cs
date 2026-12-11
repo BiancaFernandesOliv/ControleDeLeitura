@@ -16,7 +16,7 @@ namespace SistemaControleLeitura.Application.Services {
 
         public async Task<Usuario> CadastrarUsuarioAsync(UsuarioCadastroDto usuarioDto) {
 
-            var email = usuarioDto.Email.Trim();
+            var email = usuarioDto.Email.Trim().ToLower();
 
             if (await _usuarioRepository.ExisteEmailAsync(email))
                 throw new ArgumentException("E-mail já cadastrado.");
