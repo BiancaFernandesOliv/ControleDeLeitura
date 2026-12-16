@@ -25,6 +25,9 @@
         }
 
         public void AlterarTitulo(string novoTitulo) {
+
+            if (string.IsNullOrWhiteSpace(novoTitulo)) throw new ArgumentException("Título informado é inválido.");
+
             novoTitulo = novoTitulo.Trim();
 
             ValidarTitulo(novoTitulo);
@@ -32,6 +35,9 @@
         }
 
         public void AlterarAutor(string novoAutor) {
+
+            if (string.IsNullOrWhiteSpace(novoAutor)) throw new ArgumentException("Autor informado é inválido.");
+
             novoAutor = novoAutor.Trim();
 
             ValidarAutor(novoAutor);
@@ -53,7 +59,7 @@
         private static void ValidarTitulo(string titulo) {
             if (string.IsNullOrWhiteSpace(titulo)) throw new ArgumentException("Título informado é inválido.");
 
-            if (titulo.Trim().Length < 2 && titulo.Trim().Length > 120) throw new ArgumentException("O título deve ter entre 2 e 120 caracteres.");
+            if (titulo.Trim().Length < 2 || titulo.Trim().Length > 120) throw new ArgumentException("O título deve ter entre 2 e 120 caracteres.");
         }
 
         private static void ValidarAutor(string autor) {
@@ -61,9 +67,9 @@
 
             if (autor.Trim().Length < 2) throw new ArgumentException("O nome do autor deve ter pelo menos 2 caracteres.");
 
-            if (!autor.Any(char.IsLetter)) throw new ArgumentException("O nome deve conter pelo menos uma letra.");
+            if (!autor.Any(char.IsLetter)) throw new ArgumentException("O nome do autor deve conter pelo menos uma letra.");
 
-            if (autor.Any(c => !char.IsLetter(c) && c != ' ' && c != '-' && c != '\'')) throw new ArgumentException("O nome contém caracteres inválidos.");
+            if (autor.Any(c => !char.IsLetter(c) && c != ' ' && c != '-' && c != '\'')) throw new ArgumentException("O nome do autor contém caracteres inválidos.");
         }
 
         private static void ValidarNumeroPaginas(int numeroPaginas) {
