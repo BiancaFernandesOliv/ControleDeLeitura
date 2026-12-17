@@ -29,7 +29,7 @@ namespace SistemaControleLeitura.Tests.Domain {
             var numeroPaginas = 88;
 
             var excecao = Assert.Throws<ArgumentNullException>(
-                () => new Livro(null, titulo, autor, numeroPaginas)
+                () => new Livro(null!, titulo, autor, numeroPaginas)
             );
 
             Assert.Contains("Usuário informado é inválido.", excecao.Message);
@@ -46,7 +46,7 @@ namespace SistemaControleLeitura.Tests.Domain {
             var numeroPaginas = 88;
 
             var excecao = Assert.Throws<ArgumentException>(
-                () => new Livro(usuario, titulo, autor, numeroPaginas)
+                () => new Livro(usuario, titulo!, autor, numeroPaginas)
                 );
 
             Assert.Equal("Título informado é inválido.", excecao.Message);
@@ -109,7 +109,7 @@ namespace SistemaControleLeitura.Tests.Domain {
             var numeroPaginas = 88;
 
             var excecao = Assert.Throws<ArgumentException>(
-                () => new Livro(usuario, titulo, autor, numeroPaginas)
+                () => new Livro(usuario, titulo, autor!, numeroPaginas)
                 );
 
             Assert.Equal("Autor informado é inválido.", excecao.Message);
@@ -216,7 +216,7 @@ namespace SistemaControleLeitura.Tests.Domain {
             var livro = CriarLivroValido();
 
             var excecao = Assert.Throws<ArgumentException>(
-                () => livro.AlterarTitulo(novoTitulo)
+                () => livro.AlterarTitulo(novoTitulo!)
                 );
 
             Assert.Equal("Título informado é inválido.", excecao.Message);
@@ -282,7 +282,7 @@ namespace SistemaControleLeitura.Tests.Domain {
             var livro = CriarLivroValido();
 
             var excecao = Assert.Throws<ArgumentException>(
-                () => livro.AlterarAutor(novoAutor)
+                () => livro.AlterarAutor(novoAutor!)
                 );
 
             Assert.Equal("Autor informado é inválido.", excecao.Message);
