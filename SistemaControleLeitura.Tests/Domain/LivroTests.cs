@@ -368,7 +368,6 @@ namespace SistemaControleLeitura.Tests.Domain {
             Assert.Equal("O número de páginas deve ser maior que zero.", excecao.Message);
         }
 
-
         private Usuario CriarUsuarioValido() {
 
             return new Usuario(
