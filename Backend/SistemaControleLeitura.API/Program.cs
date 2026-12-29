@@ -7,6 +7,7 @@ using SistemaControleLeitura.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using SistemaControleLeitura.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
