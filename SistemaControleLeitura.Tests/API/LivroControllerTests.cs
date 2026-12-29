@@ -12,12 +12,17 @@ namespace SistemaControleLeitura.Tests.API {
     public class LivroControllerTests {
 
         private readonly Mock<ILivroService> _serviceMock;
+        private readonly Mock<IGoogleBooksService> _booksServiceMock;
         private readonly LivroController _controller;
         private readonly Guid _idUsuario;
 
         public LivroControllerTests() {
             _serviceMock = new Mock<ILivroService>();
-            _controller = new LivroController(_serviceMock.Object);
+            _booksServiceMock = new Mock<IGoogleBooksService>();
+            _controller = new LivroController(
+                _serviceMock.Object,
+                _booksServiceMock.Object
+                );
 
             _idUsuario = Guid.NewGuid();
 

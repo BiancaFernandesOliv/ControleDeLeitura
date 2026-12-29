@@ -13,9 +13,11 @@ namespace SistemaControleLeitura.API.Controllers {
     public class LivroController : ControllerBase {
 
         private readonly ILivroService _service;
+        private readonly IGoogleBooksService _booksService;
 
-        public LivroController(ILivroService service) {
+        public LivroController(ILivroService service, IGoogleBooksService booksService) {
             _service = service;
+            _booksService = booksService;
         }
 
         [HttpPost]
@@ -175,6 +177,42 @@ namespace SistemaControleLeitura.API.Controllers {
                     Sucesso = true,
                     Mensagem = "Livros encontrados.",
                     Dados = livrosResposta
+                };
+
+                return Ok(respostaPadrao);
+            }
+            catch (ArgumentException ex) {
+
+                var resposta = new RespostaPadraoDto {
+                    Sucesso = false,
+                    Mensagem = ex.Message
+                };
+                return BadRequest(resposta);
+            }
+        }
+
+        [HttpGet("buscar")]
+        public async Task<IActionResult> BuscarLivrosAsync([FromQuery] string titulo) {
+
+            try {
+
+                var resultado = await _booksService.BuscarLivrosAsync(titulo);
+
+                if (resultado.TotalItens == 0) {
+
+                    var respostaVazia = new RespostaPadraoDto {
+                        Sucesso = true,
+                        Mensagem = "Nenhum livro encontrado.",
+                        Dados = resultado
+                    };
+
+                    return Ok(respostaVazia);
+                }
+
+                var respostaPadrao = new RespostaPadraoDto {
+                    Sucesso = true,
+                    Mensagem = "Pesquisa realizada com sucesso.",
+                    Dados = resultado
                 };
 
                 return Ok(respostaPadrao);
