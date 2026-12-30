@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using SistemaControleLeitura.API.Controllers;
 using SistemaControleLeitura.Application.DTOs;
+using SistemaControleLeitura.Application.DTOs.GoogleBooks;
 using SistemaControleLeitura.Application.Interfaces;
 using SistemaControleLeitura.Domain.Entities;
 using System.Security.Claims;
@@ -319,6 +320,99 @@ namespace SistemaControleLeitura.Tests.API {
 
             var dados = Assert.IsAssignableFrom<IEnumerable<LivroRespostaDto>>(respostaPadrao.Dados);
             Assert.Empty(dados);
+        }
+
+        [Fact]
+        public async Task BuscarLivrosAsync_QuandoExistemResultados_DeveRetornarLivros() {
+
+            var resultado = new GoogleBooksRespostaDto {
+                TotalItens = 1,
+                Itens = new List<GoogleBooksItemDto>
+                {
+                new GoogleBooksItemDto {
+
+                Id = "abc123",
+                Detalhes = new GoogleBooksVolumeInfoDto {
+
+                    Titulo = "A Hora da Estrela",
+                    Autores = new List<string> { "Clarice Lispector" },
+                    Editora = "Rocco",
+                    DataPublicacao = "1998",
+                    NumeroPaginas = 87,
+                    Capa = new GoogleBooksImageLinksDto {
+
+                        Thumbnail = "https://exemplo.com/capa.jpg"
+                        }
+                    }
+                }
+            }
+        };
+
+            _booksServiceMock
+            .Setup(s => s.BuscarLivrosAsync("A Hora da Estrela"))
+            .ReturnsAsync(resultado);
+
+            var response = await _controller.BuscarLivrosAsync("A Hora da Estrela");
+
+
+            var okResult = Assert.IsType<OkObjectResult>(response);
+            var resposta = Assert.IsType<RespostaPadraoDto>(okResult.Value);
+
+            Assert.True(resposta.Sucesso);
+            Assert.Equal("Pesquisa realizada com sucesso.", resposta.Mensagem);
+
+            var dados = Assert.IsType<GoogleBooksRespostaDto>(resposta.Dados);
+
+            Assert.Equal(1, dados.TotalItens);
+            Assert.Single(dados.Itens!);
+            Assert.Equal("A Hora da Estrela", dados.Itens![0].Detalhes!.Titulo);
+
+            _booksServiceMock.Verify(
+            s => s.BuscarLivrosAsync("A Hora da Estrela"),
+            Times.Once
+            );
+        }
+
+        [Fact]
+        public async Task BuscarLivrosAsync_QuandoNaoExistemResultados_DeveRetornarListaVazia() {
+            
+            var resultado = new GoogleBooksRespostaDto {
+                TotalItens = 0,
+                Itens = new List<GoogleBooksItemDto>()
+            };
+
+            _booksServiceMock
+                .Setup(s => s.BuscarLivrosAsync("Livro inexistente"))
+                .ReturnsAsync(resultado);
+
+            var response = await _controller.BuscarLivrosAsync("Livro inexistente");
+
+            var okResult = Assert.IsType<OkObjectResult>(response);
+            var resposta = Assert.IsType<RespostaPadraoDto>(okResult.Value);
+
+            Assert.True(resposta.Sucesso);
+            Assert.Equal("Nenhum livro encontrado.", resposta.Mensagem);
+
+            var dados = Assert.IsType<GoogleBooksRespostaDto>(resposta.Dados);
+
+            Assert.Equal(0, dados.TotalItens);
+            Assert.Empty(dados.Itens!);
+        }
+
+        [Fact]
+        public async Task BuscarLivrosAsync_QuandoTituloVazio_DeveRetornarBadRequest() {
+
+            _booksServiceMock
+                .Setup(s => s.BuscarLivrosAsync(""))
+                .ThrowsAsync(new ArgumentException("O título da pesquisa é obrigatório."));
+
+            var response = await _controller.BuscarLivrosAsync("");
+
+            var badRequest = Assert.IsType<BadRequestObjectResult>(response);
+            var resposta = Assert.IsType<RespostaPadraoDto>(badRequest.Value);
+
+            Assert.False(resposta.Sucesso);
+            Assert.Equal("O título da pesquisa é obrigatório.", resposta.Mensagem);
         }
 
         private Livro CriarLivroValido() {
