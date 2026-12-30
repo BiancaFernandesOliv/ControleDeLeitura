@@ -38,7 +38,6 @@ namespace SistemaControleLeitura.Domain.Entities {
             ValidarDataTermino(dataInicio, dataTermino);
 
             StatusLeitura = StatusLeitura.Lido;
-            DataInicio = dataInicio;
             DataTermino = dataTermino;
         }
 
